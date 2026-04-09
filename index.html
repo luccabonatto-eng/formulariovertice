@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Questionário Estratégico – Vértice</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #080d1a;
+      --navy-mid: #0d1428;
+      --navy-light: #111c35;
+      --gold: #c4962a;
+      --gold-light: #e8b84b;
+      --gold-pale: rgba(196, 150, 42, 0.12);
+      --silver: #a8b8cc;
+      --silver-light: #d4dde8;
+      --white: #f0f4f8;
+      --muted: rgba(168, 184, 204, 0.55);
+      --border: rgba(168, 184, 204, 0.15);
+      --border-gold: rgba(196, 150, 42, 0.35);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--navy);
+      color: var(--silver-light);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── BACKGROUND TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 15% 10%, rgba(196, 150, 42, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 85% 90%, rgba(100, 130, 200, 0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(13, 20, 40, 0.9) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 3rem 2rem 2rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1rem;
+      animation: fadeDown 0.9s ease both;
+    }
+
+    /* ── SVG LOGO ── */
+    .logo-svg {
+      width: 72px;
+      height: 86px;
+      filter: drop-shadow(0 6px 24px rgba(196, 150, 42, 0.3));
+    }
+
+    .brand-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 300;
+      letter-spacing: 0.55em;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .brand-name span {
+      color: var(--gold);
+    }
+
+    .subtitle {
+      margin-top: 0.4rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      animation: fadeDown 1s 0.2s ease both;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(8, 13, 26, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border);
+      animation: fadeDown 0.6s 0.3s ease both;
+    }
+
+    .progress-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .progress-steps {
+      display: flex;
+      gap: 0.5rem;
+      flex: 1;
+      align-items: center;
+    }
+
+    .step-dot {
+      flex: 1;
+      height: 2px;
+      background: var(--border);
+      border-radius: 2px;
+      transition: background 0.5s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .step-dot::before {
+      content: attr(data-label);
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.55rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+      padding-bottom: 4px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .step-dot:hover::before {
+      opacity: 1;
+    }
+
+    .step-dot.done {
+      background: var(--gold);
+    }
+
+    .step-dot.active {
+      background: var(--gold-light);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .progress-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      white-space: nowrap;
+      min-width: 60px;
+      text-align: right;
+    }
+
+    /* ── MAIN ── */
+    main {
+      position: relative;
+      z-index: 5;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 3rem 2rem 6rem;
+    }
+
+    /* ── SECTION PANEL ── */
+    .section-panel {
+      display: none;
+      animation: fadeUp 0.55s ease both;
+    }
+
+    .section-panel.active {
+      display: block;
+    }
+
+    .section-header {
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .section-number {
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    /* ── FIELD ── */
+    .field {
+      margin-bottom: 2rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 0.7rem;
+    }
+
+    .field-label .q-num {
+      color: var(--gold);
+      margin-right: 0.5rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--navy-light);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--white);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 300;
+      padding: 0.85rem 1.1rem;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--gold);
+      background: rgba(13, 20, 40, 0.9);
+      box-shadow: 0 0 0 3px rgba(196, 150, 42, 0.08), inset 0 0 20px rgba(196, 150, 42, 0.02);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    select option {
+      background: var(--navy-mid);
+      color: var(--white);
+    }
+
+    /* ── RADIO/CHECKBOX ── */
+    .choice-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .choice-item {
+      position: relative;
+    }
+
+    .choice-item input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .choice-item label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--silver);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      background: var(--navy-light);
+      user-select: none;
+    }
+
+    .choice-item label::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border: 1px solid var(--border-gold);
+      border-radius: 50%;
+      flex-shrink: 0;
+      transition: all 0.25s;
+    }
+
+    .choice-item input:checked+label {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: var(--gold-pale);
+    }
+
+    .choice-item input:checked+label::before {
+      background: var(--gold);
+      border-color: var(--gold);
+      box-shadow: 0 0 6px var(--gold);
+    }
+
+    /* ── INLINE 2-COL ── */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+
+    @media (max-width: 580px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+
+      .choice-group {
+        flex-direction: column;
+      }
+    }
+
+    /* ── NAVIGATION ── */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 3.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      padding: 0.85rem 2.2rem;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--silver);
+      color: var(--silver-light);
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--navy);
+      font-weight: 600;
+      box-shadow: 0 4px 20px rgba(196, 150, 42, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-light);
+      box-shadow: 0 6px 28px rgba(196, 150, 42, 0.4);
+      transform: translateY(-1px);
+    }
+
+    /* ── SUCCESS ── */
+    .success-panel {
+      display: none;
+      text-align: center;
+      padding: 4rem 2rem;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .success-panel.active {
+      display: block;
+    }
+
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      border: 1.5px solid var(--gold);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.8rem;
+      color: var(--gold);
+      font-size: 1.6rem;
+      animation: pulse 2s ease infinite;
+    }
+
+    .success-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.4rem;
+      font-weight: 400;
+      color: var(--white);
+      margin-bottom: 0.8rem;
+    }
+
+    .success-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 440px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .print-btn {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      padding: 0.8rem 2rem;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    .print-btn:hover {
+      background: var(--gold-pale);
+    }
+
+    /* ── DIVIDER LINE ── */
+    .gold-line {
+      width: 48px;
+      height: 1px;
+      background: var(--gold);
+      margin: 1rem auto;
+      opacity: 0.6;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeDown {
+      from {
+        opacity: 0;
+        transform: translateY(-16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(196, 150, 42, 0.3);
+      }
+
+      50% {
+        box-shadow: 0 0 0 10px rgba(196, 150, 42, 0);
+      }
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    /* ── PRINT ── */
+    @media print {
+      body {
+        background: white;
+        color: #111;
+      }
+
+      body::before {
+        display: none;
+      }
+
+      .progress-wrap,
+      .nav-bar,
+      .print-btn,
+      .success-panel {
+        display: none !important;
+      }
+
+      .section-panel {
+        display: none !important;
+      }
+
+      main {
+        padding: 0;
+      }
+
+      .print-only {
+        display: block !important;
+        padding-top: 20pt;
+      }
+
+      .print-only h2 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 22pt;
+        margin-bottom: 20pt;
+        border-bottom: 1px solid #ccc;
+        padding-bottom: 10pt;
+        color: #111;
+      }
+
+      .print-only h3 {
+        font-family: 'Jost', sans-serif;
+        font-size: 16pt;
+        margin-top: 24pt;
+        margin-bottom: 12pt;
+        color: #a87820;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 4pt;
+      }
+
+      .print-only p {
+        font-family: 'Jost', sans-serif;
+        font-size: 11pt;
+        margin-bottom: 15pt;
+        line-height: 1.5;
+        color: #333;
+      }
+
+      .print-only strong {
+        font-weight: 500;
+        color: #111;
+        display: block;
+        margin-bottom: 4pt;
+        font-size: 10pt;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══ HEADER ══ -->
+  <header>
+    <div class="logo-wrap">
+      <!-- Vértice Logo SVG (reconstructed from brand) -->
+      <svg class="logo-svg" viewBox="0 0 72 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Left facet: dark silver -->
+        <polygon points="36,6 10,52 36,72" fill="url(#silverDark)" opacity="0.95" />
+        <!-- Center facet: bright silver -->
+        <polygon points="36,6 36,72 52,38" fill="url(#silverLight)" opacity="0.95" />
+        <!-- Right facet: gold -->
+        <polygon points="52,38 36,72 62,52" fill="url(#gold)" opacity="0.95" />
+        <!-- Inner shadow line -->
+        <line x1="36" y1="6" x2="36" y2="72" stroke="rgba(8,13,26,0.4)" stroke-width="0.5" />
+        <defs>
+          <linearGradient id="silverDark" x1="10" y1="6" x2="36" y2="72" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#7a8da0" />
+            <stop offset="100%" stop-color="#4a5a6e" />
+          </linearGradient>
+          <linearGradient id="silverLight" x1="36" y1="6" x2="52" y2="72" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#d4dde8" />
+            <stop offset="100%" stop-color="#8fa5bc" />
+          </linearGradient>
+          <linearGradient id="gold" x1="52" y1="38" x2="62" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#e8c46a" />
+            <stop offset="100%" stop-color="#a87820" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div>
+        <div class="brand-name">V<span>É</span>RTICE</div>
+        <div class="subtitle">Questionário Estratégico</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ PROGRESS ══ -->
+  <div class="progress-wrap">
+    <div class="progress-inner">
+      <div class="progress-steps" id="progressSteps"></div>
+      <div class="progress-label" id="progressLabel">1 / 7</div>
+    </div>
+  </div>
+
+  <!-- ══ MAIN ══ -->
+  <main>
+
+    <!-- ▸ SECTION 1 -->
+    <div class="section-panel active" id="s1">
+      <div class="section-header">
+        <div class="section-number">Seção 01 · Estratégia</div>
+        <h2 class="section-title">Visão, Ambição<br>e Direcionamento</h2>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">01.</span> Qual é a visão de longo prazo da Vértice (3 a 5
+          anos)?</label>
+        <textarea name="q1_1" placeholder="Descreva onde a empresa deve estar em 3 a 5 anos..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">02.</span> Qual problema principal a empresa resolve
+          hoje?</label>
+        <textarea name="q1_2" placeholder="Qual dor do cliente vocês endereçam atualmente?"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">03.</span> Qual problema mais valioso vocês gostariam de resolver
+          no futuro?</label>
+        <textarea name="q1_3" placeholder="Oportunidade futura que ainda não está no core..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">04.</span> Existe intenção de expansão nacional?</label>
+        <div class="choice-group">
+          <div class="choice-item"><input type="radio" name="q1_4" id="q1_4a" value="Sim, já planejada" /><label
+              for="q1_4a">Sim, já planejada</label></div>
+          <div class="choice-item"><input type="radio" name="q1_4" id="q1_4b"
+              value="Sim, mas ainda não estruturada" /><label for="q1_4b">Sim, mas não estruturada</label></div>
+          <div class="choice-item"><input type="radio" name="q1_4" id="q1_4c" value="Não por enquanto" /><label
+              for="q1_4c">Não por enquanto</label></div>
+        </div>
+      </div>
+      <div class="nav-bar">
+        <div></div>
+        <button class="btn btn-primary" onclick="go(2)">Próximo &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ▸ SECTION 2 -->
+    <div class="section-panel" id="s2">
+      <div class="section-header">
+        <div class="section-number">Seção 02 · Mercado</div>
+        <h2 class="section-title">Posicionamento<br>e Mercado</h2>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">01.</span> Qual é o público-alvo principal hoje?</label>
+        <textarea name="q2_1" placeholder="Perfil de cliente, segmento, tamanho de empresa..."></textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label"><span class="q-num">02.</span> Ticket médio atual por cliente</label>
+          <input type="text" name="q2_2" placeholder="Ex: R$ 5.000/mês" />
+        </div>
+        <div class="field">
+          <label class="field-label"><span class="q-num">03.</span> Principais concorrentes</label>
+          <input type="text" name="q2_3" placeholder="Liste os principais nomes" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">04.</span> Qual o diferencial competitivo claro da
+          Vértice?</label>
+        <textarea name="q2_4" placeholder="O que faz vocês únicos no mercado?"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">05.</span> O cliente escolhe vocês por: <em
+            style="text-transform:none;font-style:normal;color:var(--muted)">(múltipla escolha)</em></label>
+        <div class="choice-group">
+          <div class="choice-item"><input type="checkbox" name="q2_5" id="q2_5a" value="Preço" /><label
+              for="q2_5a">Preço</label></div>
+          <div class="choice-item"><input type="checkbox" name="q2_5" id="q2_5b" value="Autoridade" /><label
+              for="q2_5b">Autoridade</label></div>
+          <div class="choice-item"><input type="checkbox" name="q2_5" id="q2_5c" value="Velocidade" /><label
+              for="q2_5c">Velocidade</label></div>
+          <div class="choice-item"><input type="checkbox" name="q2_5" id="q2_5d" value="Relacionamento" /><label
+              for="q2_5d">Relacionamento</label></div>
+          <div class="choice-item"><input type="checkbox" name="q2_5" id="q2_5e" value="Especialização" /><label
+              for="q2_5e">Especialização</label></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">06.</span> O posicionamento está claro e padronizado em marketing
+          e vendas?</label>
+        <div class="choice-group">
+          <div class="choice-item"><input type="radio" name="q2_6" id="q2_6a" value="Sim" /><label for="q2_6a">Sim,
+              totalmente</label></div>
+          <div class="choice-item"><input type="radio" name="q2_6" id="q2_6b" value="Parcialmente" /><label
+              for="q2_6b">Parcialmente</label></div>
+          <div class="choice-item"><input type="radio" name="q2_6" id="q2_6c" value="Não" /><label for="q2_6c">Não
+              ainda</label></div>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <button class="btn btn-ghost" onclick="go(1)">&larr; Anterior</button>
+        <button class="btn btn-primary" onclick="go(3)">Próximo &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ▸ SECTION 3 -->
+    <div class="section-panel" id="s3">
+      <div class="section-header">
+        <div class="section-number">Seção 03 · Financeiro</div>
+        <h2 class="section-title">Receita, Metas e<br>Modelo de Crescimento</h2>
+      </div>
+
+      <div class="field-row">
+
+        <div class="field">
+          <label class="field-label"><span class="q-num">01.</span> Meta de faturamento (mensal/anual)</label>
+          <input type="text" name="q3_2" placeholder="Ex: R$ 200.000/mês" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label"><span class="q-num">02.</span> Custo fixo mensal?</label>
+          <input type="number" name="q3_3" placeholder="Ex: 5" />
+        </div>
+        <div class="field">
+          <label class="field-label"><span class="q-num">03.</span> Existe controle financeiro estruturado?</label>
+          <input type="text" name="q3_4" placeholder="Ex: 30%" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label"><span class="q-num">04.</span> Qual o ponto de equilíbrio (break-even)</label>
+          <input type="text" name="q3_5" placeholder="Ex: R$ 1.200" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">05.</span> Previsibilidade de receita</label>
+        <div class="choice-group">
+          <div class="choice-item"><input type="radio" name="q3_6" id="q3_6a" value="Alta" /><label
+              for="q3_6a">Alta</label></div>
+          <div class="choice-item"><input type="radio" name="q3_6" id="q3_6b" value="Média" /><label
+              for="q3_6b">Média</label></div>
+          <div class="choice-item"><input type="radio" name="q3_6" id="q3_6c" value="Baixa" /><label
+              for="q3_6c">Baixa</label></div>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <button class="btn btn-ghost" onclick="go(2)">&larr; Anterior</button>
+        <button class="btn btn-primary" onclick="go(4)">Próximo &rarr;</button>
+      </div>
+
+    </div>
+
+    <!-- ▸ SECTION 4 -->
+    <div class="section-panel" id="s4">
+      <div class="section-header">
+        <div class="section-number">Seção 04 · Operações</div>
+        <h2 class="section-title">Operação e Capacidade<br>de Entrega</h2>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">01.</span> Existe gargalo operacional? Se sim, qual?</label>
+        <textarea name="q4_1" placeholder="Descreva o principal gargalo..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">02.</span> Maior limitador atual</label>
+        <div class="choice-group">
+          <div class="choice-item"><input type="radio" name="q4_2" id="q4_2a" value="Comercial" /><label
+              for="q4_2a">Comercial</label></div>
+          <div class="choice-item"><input type="radio" name="q4_2" id="q4_2b" value="Operacional" /><label
+              for="q4_2b">Operacional</label></div>
+          <div class="choice-item"><input type="radio" name="q4_2" id="q4_2c" value="Financeiro" /><label
+              for="q4_2c">Financeiro</label></div>
+          <div class="choice-item"><input type="radio" name="q4_2" id="q4_2d" value="Pessoas" /><label
+              for="q4_2d">Pessoas</label></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">03.</span> Existe padronização de processos?</label>
+        <div class="choice-group">
+          <div class="choice-item"><input type="radio" name="q4_3" id="q4_3a" value="Sim, documentado" /><label
+              for="q4_3a">Sim, documentado</label></div>
+          <div class="choice-item"><input type="radio" name="q4_3" id="q4_3b" value="Parcial" /><label
+              for="q4_3b">Parcialmente</label></div>
+          <div class="choice-item"><input type="radio" name="q4_3" id="q4_3c" value="Não" /><label
+              for="q4_3c">Não</label></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">04.</span> O serviço depende de pessoas-chave?</label>
+        <div class="choice-group">
+          <div class="choice-item"><input type="radio" name="q4_4" id="q4_4a" value="Sim, muito" /><label
+              for="q4_4a">Sim, muito</label></div>
+          <div class="choice-item"><input type="radio" name="q4_4" id="q4_4b" value="Parcialmente" /><label
+              for="q4_4b">Parcialmente</label></div>
+          <div class="choice-item"><input type="radio" name="q4_4" id="q4_4c" value="Não" /><label
+              for="q4_4c">Não</label></div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label"><span class="q-num">05.</span> Tempo médio de entrega/resultado ao cliente</label>
+          <input type="text" name="q4_5" placeholder="Ex: 30 dias" />
+        </div>
+        <div class="field">
+          <label class="field-label"><span class="q-num">06.</span> Nível de automação atual</label>
+          <div class="choice-group" style="margin-top:0.2rem">
+            <div class="choice-item"><input type="radio" name="q4_6" id="q4_6a" value="Baixo" /><label
+                for="q4_6a">Baixo</label></div>
+            <div class="choice-item"><input type="radio" name="q4_6" id="q4_6b" value="Médio" /><label
+                for="q4_6b">Médio</label></div>
+            <div class="choice-item"><input type="radio" name="q4_6" id="q4_6c" value="Alto" /><label
+                for="q4_6c">Alto</label></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <button class="btn btn-ghost" onclick="go(3)">&larr; Anterior</button>
+        <button class="btn btn-primary" onclick="go(5)">Próximo &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ▸ SECTION 5 -->
+    <div class="section-panel" id="s5">
+      <div class="section-header">
+        <div class="section-number">Seção 05 · Estrutura</div>
+        <h2 class="section-title">Estrutura<br>Organizacional</h2>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">01.</span> Quantas pessoas no time hoje?</label>
+        <input type="number" name="q5_1" placeholder="Ex: 12" />
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">02.</span> Existe estrutura clara de: <em
+            style="text-transform:none;font-style:normal;color:var(--muted)">(marque os que existem)</em></label>
+        <div class="choice-group">
+          <div class="choice-item"><input type="checkbox" name="q5_2" id="q5_2a" value="Comercial" /><label
+              for="q5_2a">Comercial</label></div>
+          <div class="choice-item"><input type="checkbox" name="q5_2" id="q5_2b" value="Operacional" /><label
+              for="q5_2b">Operacional</label></div>
+          <div class="choice-item"><input type="checkbox" name="q5_2" id="q5_2c" value="Financeiro" /><label
+              for="q5_2c">Financeiro</label></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">03.</span> Há líderes definidos por área?</label>
+        <div class="choice-group">
+          <div class="choice-item"><input type="radio" name="q5_3" id="q5_3a" value="Sim" /><label
+              for="q5_3a">Sim</label></div>
+          <div class="choice-item"><input type="radio" name="q5_3" id="q5_3b" value="Parcialmente" /><label
+              for="q5_3b">Parcialmente</label></div>
+          <div class="choice-item"><input type="radio" name="q5_3" id="q5_3c" value="Não" /><label
+              for="q5_3c">Não</label></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">04.</span> Existe cultura de metas e indicadores?</label>
+        <div class="choice-group">
+          <div class="choice-item"><input type="radio" name="q5_4" id="q5_4a" value="Sim, consolidada" /><label
+              for="q5_4a">Sim, consolidada</label></div>
+          <div class="choice-item"><input type="radio" name="q5_4" id="q5_4b" value="Em construção" /><label
+              for="q5_4b">Em construção</label></div>
+          <div class="choice-item"><input type="radio" name="q5_4" id="q5_4c" value="Não" /><label
+              for="q5_4c">Não</label></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">05.</span> O time é</label>
+        <div class="choice-group">
+          <div class="choice-item"><input type="radio" name="q5_5" id="q5_5a" value="Generalista" /><label
+              for="q5_5a">Generalista</label></div>
+          <div class="choice-item"><input type="radio" name="q5_5" id="q5_5b" value="Especializado" /><label
+              for="q5_5b">Especializado</label></div>
+          <div class="choice-item"><input type="radio" name="q5_5" id="q5_5c" value="Misto" /><label
+              for="q5_5c">Misto</label></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">06.</span> Qual o maior problema com pessoas hoje?</label>
+        <textarea name="q5_6" placeholder="Retenção, capacitação, falta de perfil, outra..."></textarea>
+      </div>
+
+      <div class="nav-bar">
+        <button class="btn btn-ghost" onclick="go(4)">&larr; Anterior</button>
+        <button class="btn btn-primary" onclick="go(6)">Próximo &rarr;</button>
+      </div>
+    </div>
+
+
+
+    <!-- ▸ SECTION 6 -->
+    <div class="section-panel" id="s6">
+      <div class="section-header">
+        <div class="section-number">Seção 06 · Produto</div>
+        <h2 class="section-title">Produto / Serviço</h2>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">01.</span> O serviço é padronizado ou customizado?</label>
+        <div class="choice-group">
+          <div class="choice-item"><input type="radio" name="q7_1" id="q7_1a" value="Padronizado" /><label
+              for="q7_1a">Padronizado</label></div>
+          <div class="choice-item"><input type="radio" name="q7_1" id="q7_1b" value="Customizado" /><label
+              for="q7_1b">Customizado</label></div>
+          <div class="choice-item"><input type="radio" name="q7_1" id="q7_1c" value="Ambos" /><label
+              for="q7_1c">Ambos</label></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">02.</span> Existe produto/serviço principal (core)?</label>
+        <input type="text" name="q7_2" placeholder="Qual é o core produto/serviço?" />
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">03.</span> Existe possibilidade de esteira de produtos (upsell /
+          cross-sell)?</label>
+        <div class="choice-group">
+          <div class="choice-item"><input type="radio" name="q7_3" id="q7_3a" value="Sim, já estruturada" /><label
+              for="q7_3a">Sim, estruturada</label></div>
+          <div class="choice-item"><input type="radio" name="q7_3" id="q7_3b" value="Sim, mas não explorada" /><label
+              for="q7_3b">Sim, não explorada</label></div>
+          <div class="choice-item"><input type="radio" name="q7_3" id="q7_3c" value="Não" /><label
+              for="q7_3c">Não</label></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">04.</span> O serviço é replicável?</label>
+        <div class="choice-group">
+          <div class="choice-item"><input type="radio" name="q7_4" id="q7_4a" value="Sim, facilmente" /><label
+              for="q7_4a">Sim, facilmente</label></div>
+          <div class="choice-item"><input type="radio" name="q7_4" id="q7_4b" value="Com adaptações" /><label
+              for="q7_4b">Com adaptações</label></div>
+          <div class="choice-item"><input type="radio" name="q7_4" id="q7_4c" value="Não" /><label
+              for="q7_4c">Não</label></div>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <button class="btn btn-ghost" onclick="go(5)">&larr; Anterior</button>
+        <button class="btn btn-primary" onclick="go(7)">Próximo &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ▸ SECTION 7 -->
+    <div class="section-panel" id="s7">
+      <div class="section-header">
+        <div class="section-number">Seção 07 · Diagnóstico</div>
+        <h2 class="section-title">Gargalos e<br>Prioridades</h2>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">01.</span> Qual o maior gargalo hoje?</label>
+        <textarea name="q8_1" placeholder="Descreva o principal obstáculo..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">02.</span> O que mais trava o crescimento?</label>
+        <textarea name="q8_2" placeholder="Fatores internos e externos..."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label"><span class="q-num">03.</span> Onde existe maior desperdício (tempo, dinheiro,
+          energia)?</label>
+        <textarea name="q8_3" placeholder="Processos, pessoas, áreas..."></textarea>
+      </div>
+
+      <div class="nav-bar">
+        <button class="btn btn-ghost" onclick="go(6)">&larr; Anterior</button>
+        <button class="btn btn-primary" onclick="finish()">Concluir &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ▸ SUCCESS -->
+    <div class="success-panel" id="success">
+      <div class="success-icon">✓</div>
+      <h2 class="success-title">Diagnóstico Enviado</h2>
+      <div class="gold-line"></div>
+      <p class="success-sub">Obrigado por dedicar seu tempo a este questionário estratégico. Com base nas suas
+        respostas, a Vértice poderá construir um diagnóstico preciso e um plano de ação direcionado ao seu crescimento.
+      </p>
+      <button class="print-btn" onclick="window.print()">Imprimir / Salvar PDF</button>
+    </div>
+
+  </main>
+
+  <script>
+    const TOTAL = 7;
+    let current = 1;
+    let highestStep = 1;
+    let isFinished = false;
+
+    // Build progress dots
+    const stepsEl = document.getElementById('progressSteps');
+    const labels = ['Visão', 'Mercado', 'Receita', 'Operação', 'Estrutura', 'Produto', 'Gargalos'];
+    for (let i = 1; i <= TOTAL; i++) {
+      const d = document.createElement('div');
+      d.className = 'step-dot' + (i === 1 ? ' active' : '');
+      d.dataset.label = labels[i - 1];
+      d.setAttribute('title', labels[i - 1]);
+      d.onclick = () => { if (i <= highestStep || isFinished) go(i); };
+      stepsEl.appendChild(d);
+    }
+
+    function updateProgress(n) {
+      const dots = stepsEl.querySelectorAll('.step-dot');
+      dots.forEach((d, i) => {
+        d.classList.remove('active', 'done');
+        if (i + 1 === n) {
+          d.classList.add('active');
+        } else if (i + 1 <= highestStep || isFinished) {
+          d.classList.add('done');
+        }
+      });
+      document.getElementById('progressLabel').textContent = n + ' / ' + TOTAL;
+    }
+
+    function go(n) {
+      if (n > highestStep) highestStep = n;
+      isFinished = false;
+
+      document.getElementById('s' + current)?.classList.remove('active');
+      document.getElementById('success')?.classList.remove('active');
+      
+      current = n;
+      
+      const panel = document.getElementById('s' + n);
+      if (panel) {
+        panel.classList.add('active');
+        updateProgress(n);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function finish() {
+      isFinished = true;
+      document.getElementById('s7').classList.remove('active');
+      document.getElementById('success').classList.add('active');
+      document.getElementById('progressLabel').textContent = '✓ Completo';
+      
+      const dots = document.querySelectorAll('.step-dot');
+      dots.forEach(d => { d.classList.remove('active'); d.classList.add('done'); });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      
+      generatePrintSummary();
+    }
+
+    function generatePrintSummary() {
+      let html = '<div id="print-summary" class="print-only">';
+      html += '<h2>Resumo do Diagnóstico Estratégico</h2>';
+
+      document.querySelectorAll('.section-panel').forEach(panel => {
+        const titleEl = panel.querySelector('.section-title');
+        if (!titleEl) return;
+
+        const title = titleEl.innerText.replace(/\n/g, ' ');
+        html += `<h3>${title}</h3>`;
+
+        panel.querySelectorAll('.field').forEach(field => {
+          const labelEl = field.querySelector('.field-label');
+          if (!labelEl) return;
+
+          let label = labelEl.innerText;
+          // Strip out the helper texts like "(múltipla escolha)" in the label
+          label = label.replace(/\s*\(.*\)/, '').trim();
+
+          let value = '';
+          const textInput = field.querySelector('input[type="text"], input[type="number"], textarea, select');
+          if (textInput) {
+            value = textInput.value.trim();
+          }
+
+          const checkedBoxes = field.querySelectorAll('input:checked');
+          if (checkedBoxes.length > 0) {
+            let vals = [];
+            checkedBoxes.forEach(cb => vals.push(cb.value));
+            value = vals.join(', ');
+          }
+
+          if (!value) value = '<em>Não respondido</em>';
+          else value = value.replace(/\n/g, '<br/>');
+
+          html += `<p><strong>${label}</strong>${value}</p>`;
+        });
+      });
+
+      html += '</div>';
+
+      const oldSum = document.getElementById('print-summary');
+      if (oldSum) oldSum.remove();
+      document.querySelector('main').insertAdjacentHTML('beforeend', html);
+    }
+  </script>
+</body>
+
+</html>
